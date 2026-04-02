@@ -8,18 +8,21 @@ import { ScreenFormComponent } from "../screen-edit-form/screen-edit-form.compon
 import { ScreenDetailsComponent } from "../screen-details/screen-details.component";
 import { ApiResponse } from "../../../../shared/model/sharedModel";
 import { gridConfig } from "../../../../shared/model/grid-config.model";
+import { screenColumns } from "./screen-list-columns";
+import { GridComponent } from "../../../../shared/component/grid/grid.component";
+
 
 @Component({
   selector: "screen-list",
   standalone: true,
-  imports: [CommonModule, FormsModule, ScreenFormComponent,ScreenDetailsComponent],
+  imports: [CommonModule, FormsModule, ScreenFormComponent,ScreenDetailsComponent,GridComponent],
   templateUrl: "./screen-list.component.html",
   styleUrl: "./screen-list.component.css",
 
 })
 export class ScreenComponent implements OnInit, OnDestroy {
-  // screenConfig = {} as gridConfig<mvScreen> ;
-  screens: mvScreen[] = [];
+  screenConfig = {} as gridConfig<mvScreen> ;
+  // screens: mvScreen[] = [];
   showForm = false;
   currentScreen = {} as mvScreen;
   isLoading = false;
@@ -63,10 +66,16 @@ export class ScreenComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)  //cancel if component dies
       )
       .subscribe({
-        next: (response  : ApiResponse<mvScreen[]>) => {
-          this.screens = response.data as mvScreen[];
-          this.isLoading = false;
-        },
+        
+        next: (response: ApiResponse<mvScreen[]>) => {
+  if (response.success && response.data) {
+    this.screenConfig.dataSource.data = response.data;
+    this.screenConfig.dataSource.totalRows = response.data.length;
+    this.screenConfig = { ...this.screenConfig }; // trigger ngOnChanges
+  }
+      this.isLoading = false;
+}
+         ,
         error: (error) => {
           console.error(error);
           this.errorMessage = "Failed to load screens";
@@ -200,3 +209,4 @@ export class ScreenComponent implements OnInit, OnDestroy {
     }
   }
 }
+

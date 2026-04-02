@@ -15,7 +15,7 @@
   </div>
 
  <!-- list of screens  --> 
-  <table *ngIf="!isLoading && screens.length > 0">
+  <!-- <table *ngIf="!isLoading && screens.length > 0">
     <thead>
       <tr>
         <th>Name</th>
@@ -50,7 +50,7 @@
 
   <div *ngIf="!isLoading && screens.length === 0">
     No screens found. Click "Add New Screen" to create one.
-  </div>
+  </div> -->
 
 
     <!-- details component  -->
@@ -75,4 +75,9 @@
   </screen-details>
 
 
-
+  <app-grid
+    [config]="screenConfig"
+    (rowEdit)="editScreen($event)"
+    (rowDelete)="deleteScreen($event)"
+    >
+  </app-grid>
