@@ -1,25 +1,27 @@
-import { Component, EventEmitter, Input, Output, viewChild, ViewContainerRef } from '@angular/core';
-import { mvScreen } from '../../model/screenModel';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule, CurrencyPipe, LowerCasePipe } from '@angular/common';
-// import { ɵEmptyOutletComponent } from "@angular/router";
+
+import { mvScreen } from '../../model/screenModel';
 
 
 @Component({
   selector: 'screen-details',
   standalone: true,
-  imports: [CurrencyPipe, LowerCasePipe, CommonModule, ],
+  imports: [CommonModule, CurrencyPipe, LowerCasePipe],
   templateUrl: './screen-details.component.html',
-  styleUrl: './screen-details.component.css'
+  styleUrl: './screen-details.component.css',
 })
 export class ScreenDetailsComponent {
-  // @viewChild('host', { read: ViewContainerRef, static: true }) 
-  // host!: ViewContainerRef;
 
-  // host.vhg
- @Input() show = false;
+  // ─── Inputs & Outputs ────────────────────────────────────────────────────────
+
+  @Input() show = false;
   @Input() screen = {} as mvScreen;
+
   @Output() close = new EventEmitter<void>();
-  @Output() edit = new EventEmitter<mvScreen>();
+  @Output() edit  = new EventEmitter<mvScreen>();
+
+  // ─── Events ──────────────────────────────────────────────────────────────────
 
   onClose(): void {
     this.close.emit();

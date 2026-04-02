@@ -1,53 +1,30 @@
-<!-- grid.component.html -->
 <div class="grid-wrapper">
-  
-  <!-- HEADER ROW -->
   <table>
+
+    <!-- ─── Header ───────────────────────────────────────────────────────────── -->
     <thead>
       <tr>
-        <th *ngFor="let col of config.columns">
-          {{ col.columnName }}
-        </th>
+        <th *ngFor="let col of config.columns">{{ col.columnName }}</th>
         <th>Actions</th>
       </tr>
     </thead>
 
-    <!-- DATA ROWS -->
+    <!-- ─── Body ─────────────────────────────────────────────────────────────── -->
     <tbody>
       <tr *ngFor="let row of config.dataSource.data">
-        <td *ngFor="let col of columns">
-          {{ getValue(row, col) }}
-        </td>
+        <td *ngFor="let col of columns">{{ getValue(row, col) }}</td>
         <td>
           <button (click)="onEdit(row)">Edit</button>
           <button (click)="onDelete(row)">Delete</button>
+         <button (click)="onView(row)">View</button>
         </td>
       </tr>
 
-      <!-- EMPTY STATE -->
+      <!-- Empty State -->
       <tr *ngIf="config.dataSource.data.length === 0">
-        <td [attr.colspan]="config.columns.length + 1">
-          No data found
-        </td>
+        <td [attr.colspan]="config.columns.length + 1">No data found</td>
       </tr>
     </tbody>
+
   </table>
-
-  <!-- PAGINATION -->
-  <div class="pagination">
-    <span>Showing {{ showingFrom }} - {{ showingTo }} of {{ totalRows }}</span>
-    
-    <button 
-      [disabled]="currentPage === 1"
-      (click)="changePage(currentPage - 1)">
-      Prev
-    </button>
-
-    <button
-      [disabled]="currentPage === totalPages"
-      (click)="changePage(currentPage + 1)">
-      Next
-    </button>
-  </div>
-
 </div>

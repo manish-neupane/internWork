@@ -5,22 +5,22 @@ import { Observable } from 'rxjs';
 import { mvScreen, PostScreen, PutScreen, DeleteScreen, ScreenSearchFilter, ApiResponse } from '../model/screenModel';
 import { environment } from '../../../../environments/environment';
 
-// MvScreen model
-
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ScreenService {
 
   private base = `${environment.apiUrl}/Screen`;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
+
+  // ─── Endpoints ───────────────────────────────────────────────────────────────
 
   // GET /Screen/GetScreenList
   getScreens(filter: ScreenSearchFilter = {}): Observable<ApiResponse<mvScreen[]>> {
     return this.http.get<ApiResponse<mvScreen[]>>(`${this.base}/GetScreenList`, {
-      params: new HttpParams({ fromObject: { ...filter } })
+      params: new HttpParams({ fromObject: { ...filter } }),
     });
   }
 
@@ -37,7 +37,7 @@ export class ScreenService {
   // DELETE /Screen/DeleteScreen
   deleteScreen(payload: DeleteScreen): Observable<ApiResponse<mvScreen>> {
     return this.http.delete<ApiResponse<mvScreen>>(`${this.base}/DeleteScreen`, {
-      body: payload
+      body: payload,
     });
   }
 

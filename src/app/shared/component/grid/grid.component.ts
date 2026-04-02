@@ -1,56 +1,60 @@
-// grid.component.ts
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { gridConfig, gridColumn } from '../../model/grid-config.model';
+import { ScreenDetailsComponent } from '../../../inventory/screen/component/screen-details/screen-details.component';
+
+import { gridConfig } from '../../model/grid-config.model';
+
 
 @Component({
-  selector: 'app-grid',
+  selector: 'table-grid',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,ScreenDetailsComponent],
   templateUrl: './grid.component.html',
+  styleUrl: './grid.component.css',
 })
 export class GridComponent<T> implements OnChanges {
+
+  // ─── Inputs & Outputs ────────────────────────────────────────────────────────
+
   @Input() config!: gridConfig<T>;
-  @Output() rowEdit = new EventEmitter<T>();
+
+  @Output() rowEdit   = new EventEmitter<T>();
   @Output() rowDelete = new EventEmitter<any>();
-  @Output() pageChange = new EventEmitter<number>();
+  @Output() rowView = new EventEmitter<T>();
+
+  // ─── State ──────────────────────────────────────────────────────────────────
 
   protected columns: string[] = [];
-  protected totalRows: number = 0;
-  protected currentPage: number = 1;
+
+  // ─── Lifecycle ──────────────────────────────────────────────────────────────
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['config']) {
+    if (changes['config'] && this.config) {
       this.columns = this.config.columns.map(c => c.name);
-      this.totalRows = this.config.dataSource.totalRows;
     }
   }
 
-  getValue(row: T, columnName: string): any {
-    return (row as any)[columnName];
-  }
+  // ─── Helpers ────────────────────────────────────────────────────────────────
 
-  get totalPages(): number {
-    return Math.ceil(this.totalRows / this.config.options.pageSize);
-  }
+//bad practice to use any, but for generic component we can not define type of row, so we can not avoid this
+//   getValue(row: T, columnName: string): any {
+//     return (row as any)[columnName];  //same as row.screenName
+//   }
 
-  get showingFrom(): number {
-    return (this.currentPage - 1) * this.config.options.pageSize + 1;
-  }
+// i implemented this method to avoid using any, and ensure type safety
+getValue(row: T, columnName: string & keyof T): T[keyof T] {
+  return row[columnName];
+}
 
-  get showingTo(): number {
-    return Math.min(this.currentPage * this.config.options.pageSize, this.totalRows);
-  }
-
-  changePage(page: number): void {
-    this.currentPage = page;
-    const offset = (page - 1) * this.config.options.pageSize;
-    this.pageChange.emit(offset);
-  }
+  // ─── Events ──────────────────────────────────────────────────────────────────
 
   onEdit(row: T): void {
     this.rowEdit.emit(row);
   }
+
+  onView(row: T): void {
+  this.rowView.emit(row);
+}
 
   onDelete(row: T): void {
     this.rowDelete.emit((row as any)['id']);
