@@ -1,0 +1,16 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+}
+
+body{
+    font-family: Arial, sans-serif;
+    color: #1a1a1a;
+}
+
+main{
+    min-height: calc(100vh - 120px); /* Adjust based on header and footer height */
+    padding: 20px;
+}

@@ -1,0 +1,84 @@
+<div class="container">
+  <div class="header">
+    <h1>Tenants</h1>
+    <button class="btn-add" (click)="openAddForm()">+ Add Tenant</button>
+  </div>
+
+  <!-- ERROR -->
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+
+  <!-- LOADING -->
+  @if (loading) {
+    <p class="loading">Loading tenants...</p>
+  }
+
+  <!-- FORM -->
+  @if (showForm) {
+    <div class="form-card">
+      <h2>{{ isEditing ? 'Edit Tenant' : 'Add Tenant' }}</h2>
+
+      <div class="form-group">
+        <label>Tenant Name</label>
+        <input type="text" [(ngModel)]="formData.tenantName" placeholder="Tenant 1 Corporate" />
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <select [(ngModel)]="formData.status">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-save" (click)="submitForm()">
+          {{ isEditing ? 'Update' : 'Add' }}
+        </button>
+        <button class="btn-cancel" (click)="cancelForm()">Cancel</button>
+      </div>
+    </div>
+  }
+
+  <!-- TABLE LIST -->
+  @if (!loading) {
+    <div class="table-container">
+      <table class="tenant-table">
+        <thead>
+          <tr>
+            <th>Tenant Name</th>
+            <th>Status</th>
+            <th>Created Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tenant of tenants; track tenant.id) {
+            <tr>
+              <td class="tenant-name">{{ tenant.tenantName }}</td>
+              <td>
+                <span class="badge"
+                  [class.active]="tenant.status === 'Active'"
+                  [class.inactive]="tenant.status === 'Inactive'">
+                  {{ tenant.status }}
+                </span>
+              </td>
+              <td>{{ tenant.createdAt | date: 'mediumDate' }}</td>
+              <td class="actions">
+                <button class="btn-edit" (click)="openEditForm(tenant)">Edit</button>
+                <button class="btn-delete" (click)="deleteTenant(tenant.id)">Delete</button>
+              </td>
+            </tr>
+          }
+          
+          @if (tenants.length === 0) {
+            <tr>
+              <td colspan="4" class="empty">No tenants found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,17 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="logo">DOOH Manager</div>
+    <nav>
+      @for (item of navItems; track item.route) {
+        <div class="nav-item"  [routerLink]="item.route" routerLinkActive="active">
+          <span class="nav-icon">{{ item.icon }}</span>
+          <span class="nav-label">{{ item.label }}</span>
+        </div>
+      }
+    </nav>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

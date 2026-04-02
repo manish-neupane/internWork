@@ -1,0 +1,223 @@
+/* Screen Management Container */
+.screen-management {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+.screen-management h2 {
+  font-size: 24px;
+  color: #1a1f36;
+  margin-bottom: 20px;
+}
+
+/* Primary Button */
+.primary-btn {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: all 0.2s;
+}
+
+.primary-btn:hover {
+  background: #5a67d8;
+  transform: translateY(-1px);
+}
+
+/* Table */
+.screen-management table {
+  width: 100%;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.screen-management th {
+  background: #2d3748;
+  color: white;
+  padding: 12px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.screen-management td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.screen-management tbody tr:hover {
+  background: #f7fafc;
+}
+
+/* Action Buttons */
+.action-btn {
+  padding: 4px 12px;
+  margin: 0 4px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.action-btn.edit {
+  background: #4299e1;
+  color: white;
+}
+
+.action-btn.delete {
+  background: #f56565;
+  color: white;
+}
+
+.action-btn.edit:hover,
+.action-btn.delete:hover {
+  opacity: 0.8;
+}
+
+/* Loading & Error */
+.screen-management > div {
+  text-align: center;
+  padding: 20px;
+}
+
+.screen-management > div:nth-child(3) {
+  background: #fed7d7;
+  color: #742a2a;
+  border-radius: 8px;
+}
+
+/* Modal Form - No Scrollbar */
+.screen-form-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.screen-form-card {
+  background: white;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 700px;
+  overflow: visible;
+}
+
+.screen-form-card h3 {
+  background: #667eea;
+  color: white;
+  margin: 0;
+  padding: 16px 20px;
+  font-size: 18px;
+  border-radius: 16px 16px 0 0;
+}
+
+.screen-form-card form {
+  padding: 24px;
+  max-height: none;
+  overflow: visible;
+}
+
+.screen-form-card label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: #2d3748;
+}
+
+.screen-form-card input,
+.screen-form-card select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+}
+
+.screen-form-card input:focus,
+.screen-form-card select:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+/* Two-column layout for form */
+.screen-form-card form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+
+.screen-form-card form > div {
+  margin-bottom: 0;
+}
+
+/* Full width for buttons */
+.button-group {
+  grid-column: span 2;
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.button-group button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button-group button[type="submit"] {
+  background: #667eea;
+  color: white;
+}
+
+.button-group button[type="button"] {
+  background: #e2e8f0;
+  color: #4a5568;
+}
+
+.button-group button:hover {
+  opacity: 0.9;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .screen-management {
+    padding: 12px;
+  }
+  
+  .screen-management table {
+    display: block;
+    overflow-x: auto;
+  }
+  
+  .primary-btn {
+    width: 100%;
+  }
+  
+  .screen-form-card form {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  
+  .button-group {
+    grid-column: span 1;
+  }
+}

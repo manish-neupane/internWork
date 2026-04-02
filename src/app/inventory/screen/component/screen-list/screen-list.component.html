@@ -1,0 +1,78 @@
+<div class="screen-management">
+  <h2>Screen Management</h2>
+  
+  <button class="primary-btn" (click)="addScreen()">
+    Add New Screen
+  </button>
+
+  <!-- Loading and error states -->
+  <div *ngIf="isLoading">
+    Loading...
+  </div>
+
+  <div *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+ <!-- list of screens  --> 
+  <table *ngIf="!isLoading && screens.length > 0">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Placement</th>
+        <th>Price</th>
+        <th>Status</th>
+        <th>MAC Address</th>
+        <th>Resolution</th>
+        <th>Orientation</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let screen of screens">
+        <td>{{ screen.screenName }}</td>
+        <td>{{ screen.screenType }}</td>
+        <td>{{ screen.placementType }}</td>
+        <td>{{ screen.basePrice | currency }}</td>
+        <td>{{ screen.status }}</td>
+        <td>{{ screen.macAddress }}</td>
+        <td>{{ screen.resolution }}</td>
+        <td>{{ screen.orientation }}</td>
+        <td>
+          <button class="action-btn edit" (click)="editScreen(screen)">Edit</button>
+           <button class="action-btn view" (click)="viewDetails(screen)">📋 Details</button>
+          <button class="action-btn delete" (click)="deleteScreen(screen.id)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="!isLoading && screens.length === 0">
+    No screens found. Click "Add New Screen" to create one.
+  </div>
+
+
+    <!-- details component  -->
+
+
+    
+<!-- form component  -->
+  <div *ngIf="showForm">
+    <screen-edit-form 
+      [screen]="currentScreen"
+      (save)="saveScreen($event)"
+      (cancel)="cancelForm()">
+    </screen-edit-form>
+  </div>
+</div>
+
+ <screen-details
+    [show]="showDetails"
+    [screen]="currentScreen"
+    (close)="closeDetails()"
+    (edit)="editFromDetails($event)">
+  </screen-details>
+
+
+
