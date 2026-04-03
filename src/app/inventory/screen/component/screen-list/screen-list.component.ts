@@ -39,14 +39,8 @@ export class ScreenComponent implements OnInit, OnDestroy {
   currentScreen = {} as mvScreen;
   isLoading = false;
   errorMessage = "";
+  filter = {} as ScreenSearchFilter;
 
-
-  filterForm = new FormGroup({
-  screenType: new FormControl(''),
-  placementType: new FormControl(''),
-  status: new FormControl(''),
-  searchText: new FormControl('')
-});
   // ─── Details Panel ────────────────────────
 
   private _showDetails = false;
@@ -78,14 +72,8 @@ export class ScreenComponent implements OnInit, OnDestroy {
   getScreens(): void {
     this.isLoading = true;
 
-  const filter: ScreenSearchFilter = {
-    screenType: this.filterForm.value.screenType || undefined,
-    placementType: this.filterForm.value.placementType || undefined,
-    status: this.filterForm.value.status || undefined,
-    searchText: this.filterForm.value.searchText || undefined
-  };
     this.screenService
-      .getScreens(filter)
+      .getScreens(this.filter)
 
       .pipe(takeUntil(this.destroy$))
       .subscribe({

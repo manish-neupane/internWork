@@ -4,6 +4,10 @@
   <h2>Screen Management</h2>
   <button class="primary-btn" (click)="addScreen()">Add New Screen</button>
 
+  <select [(ngModel)]="filter.status" (change)="getScreens()">
+    <option  value="active">Active</option>
+    <option value="inactive">Inactive</option>
+  </select>
   <!-- ─── Status Messages ────────────────────────────────────────────────────── -->
   <div *ngIf="isLoading">Loading...</div>
   <div *ngIf="errorMessage">{{ errorMessage }}</div>
