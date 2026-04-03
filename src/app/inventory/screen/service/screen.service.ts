@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { mvScreen, PostScreen, PutScreen, DeleteScreen, ScreenSearchFilter, ApiResponse } from '../model/screenModel';
+import { mvScreen, PostScreen, UpdateScreen, DeleteScreen,ScreenSearchFilter } from '../model/screenModel';
+import { ApiResponse } from '../../../shared/model/sharedModel';
 import { environment } from '../../../../environments/environment';
 
 
@@ -30,7 +31,7 @@ export class ScreenService {
   }
 
   // PUT /Screen/PutScreen
-  updateScreen(payload: PutScreen): Observable<ApiResponse<mvScreen[]>> {
+  updateScreen(payload: UpdateScreen): Observable<ApiResponse<mvScreen[]>> {
     return this.http.put<ApiResponse<mvScreen[]>>(`${this.base}/PutScreen`, payload);
   }
 

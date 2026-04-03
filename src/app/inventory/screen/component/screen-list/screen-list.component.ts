@@ -4,19 +4,21 @@ import { FormsModule } from "@angular/forms";
 import { finalize, Subject, takeUntil } from "rxjs";
 
 import { ScreenService } from "../../service/screen.service";
-import { mvScreen, toPostScreen, toUpdateScreen } from "../../model/screenModel";
+import { mvScreen, ScreenSearchFilter, toPostScreen, toUpdateScreen } from "../../model/screenModel";
 import { ScreenCreateEditComponent } from "../screen-create-edit/screen-create-edit.component";
 import { ScreenDetailsComponent } from "../screen-details/screen-details.component";
 import { ApiResponse } from "../../../../shared/model/sharedModel";
 import { gridConfig } from "../../../../shared/model/grid-config.model";
 import { screenColumns } from "./screen-list-columns";
 import { GridComponent } from "../../../../shared/component/grid/grid.component";
+import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
+
 
 
 @Component({
   selector: "screen-list",
   standalone: true,
-  imports: [CommonModule, FormsModule, ScreenCreateEditComponent, ScreenDetailsComponent, GridComponent],
+  imports: [CommonModule, FormsModule, ScreenCreateEditComponent, ScreenDetailsComponent, ReactiveFormsModule, GridComponent],
   templateUrl: "./screen-list.component.html",
   styleUrl: "./screen-list.component.css",
 })
@@ -38,6 +40,13 @@ export class ScreenComponent implements OnInit, OnDestroy {
   isLoading = false;
   errorMessage = "";
 
+
+  filterForm = new FormGroup({
+  screenType: new FormControl(''),
+  placementType: new FormControl(''),
+  status: new FormControl(''),
+  searchText: new FormControl('')
+});
   // ─── Details Panel ────────────────────────
 
   private _showDetails = false;
@@ -69,8 +78,15 @@ export class ScreenComponent implements OnInit, OnDestroy {
   getScreens(): void {
     this.isLoading = true;
 
+  const filter: ScreenSearchFilter = {
+    screenType: this.filterForm.value.screenType || undefined,
+    placementType: this.filterForm.value.placementType || undefined,
+    status: this.filterForm.value.status || undefined,
+    searchText: this.filterForm.value.searchText || undefined
+  };
     this.screenService
-      .getScreens({})
+      .getScreens(filter)
+
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: ApiResponse<mvScreen[]>) => {
@@ -91,7 +107,7 @@ export class ScreenComponent implements OnInit, OnDestroy {
   // ─── Add / Edit / Cancel ──────────────
 
   addScreen(): void {
-    this.currentScreen = {} as mvScreen;
+    this.currentScreen = {id:0} as mvScreen;
     this.showForm = true;
   }
 

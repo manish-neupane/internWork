@@ -99,7 +99,7 @@
 }
 
 /* Modern Loading State */
-.screen-management > div:first-of-type {
+/* .screen-management > div:first-of-type {
   text-align: center;
   padding: 60px 40px;
   background: white;
@@ -121,7 +121,7 @@
 
 @keyframes spin {
   to { transform: rotate(360deg); }
-}
+} */
 
 /* Premium Error Message */
 .screen-management > div:nth-of-type(2) {

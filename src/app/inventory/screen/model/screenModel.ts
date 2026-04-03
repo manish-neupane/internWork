@@ -62,13 +62,14 @@ export interface ScreenSearchFilter {
   status?: string;
   tenantId?: number;
   searchText?: string;
+  placementType?: string;
 }
 
 // ─── Mappers ──────────────────────────────────────────────────────────────────
 
 export function toPostScreen(screen: mvScreen): PostScreen {
   return {
-    tenantId: screen.tenantId,
+    tenantId: 1,
     screenName: screen.screenName,
     screenType: screen.screenType,
     placementType: screen.placementType,
