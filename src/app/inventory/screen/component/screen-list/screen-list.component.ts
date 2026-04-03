@@ -4,8 +4,8 @@ import { FormsModule } from "@angular/forms";
 import { finalize, Subject, takeUntil } from "rxjs";
 
 import { ScreenService } from "../../service/screen.service";
-import { mvScreen } from "../../model/screenModel";
-import { ScreenFormComponent } from "../screen-create-edit/screen-edit-form.component";
+import { mvScreen, toPostScreen, toUpdateScreen } from "../../model/screenModel";
+import { ScreenCreateEditComponent } from "../screen-create-edit/screen-create-edit.component";
 import { ScreenDetailsComponent } from "../screen-details/screen-details.component";
 import { ApiResponse } from "../../../../shared/model/sharedModel";
 import { gridConfig } from "../../../../shared/model/grid-config.model";
@@ -16,13 +16,13 @@ import { GridComponent } from "../../../../shared/component/grid/grid.component"
 @Component({
   selector: "screen-list",
   standalone: true,
-  imports: [CommonModule, FormsModule, ScreenFormComponent, ScreenDetailsComponent, GridComponent],
+  imports: [CommonModule, FormsModule, ScreenCreateEditComponent, ScreenDetailsComponent, GridComponent],
   templateUrl: "./screen-list.component.html",
   styleUrl: "./screen-list.component.css",
 })
 export class ScreenComponent implements OnInit, OnDestroy {
 
-  // ─── Grid Config ────────────────────────────────────────────────────────────
+  // ─── Grid Config ─────────────────────────
 
   screenConfig: gridConfig<mvScreen> = {
     columns: screenColumns,
@@ -31,14 +31,14 @@ export class ScreenComponent implements OnInit, OnDestroy {
     },
   };
 
-  // ─── State ──────────────────────────────────────────────────────────────────
+  // ─── State ───────────────────────────────
 
   showForm = false;
   currentScreen = {} as mvScreen;
   isLoading = false;
   errorMessage = "";
 
-  // ─── Details Panel ──────────────────────────────────────────────────────────
+  // ─── Details Panel ────────────────────────
 
   private _showDetails = false;
 
@@ -50,11 +50,10 @@ export class ScreenComponent implements OnInit, OnDestroy {
     this._showDetails = value;
   }
 
-  // ─── Lifecycle ──────────────────────────────────────────────────────────────
-
+  // ─── Lifecycle ────────────────────────
   private destroy$ = new Subject<void>();
 
-  constructor(private screenService: ScreenService) {}
+  constructor(private screenService: ScreenService) { }
 
   ngOnInit(): void {
     this.getScreens();
@@ -65,7 +64,7 @@ export class ScreenComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  // ─── Data ───────────────────────────────────────────────────────────────────
+  // ─── Data ─────────────────────────────
 
   getScreens(): void {
     this.isLoading = true;
@@ -89,7 +88,7 @@ export class ScreenComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ─── Add / Edit / Cancel ────────────────────────────────────────────────────
+  // ─── Add / Edit / Cancel ──────────────
 
   addScreen(): void {
     this.currentScreen = {} as mvScreen;
@@ -106,7 +105,7 @@ export class ScreenComponent implements OnInit, OnDestroy {
     this.currentScreen = {} as mvScreen;
   }
 
-  // ─── Details ────────────────────────────────────────────────────────────────
+  // ─── Details ──────────────────────
 
   viewDetails(screen: mvScreen): void {
     this.currentScreen = { ...screen };
@@ -123,74 +122,28 @@ export class ScreenComponent implements OnInit, OnDestroy {
     this.editScreen(screen);
   }
 
-  // ─── Save ───────────────────────────────────────────────────────────────────
+  // ─── Save ──────────────────────────────
 
   saveScreen(screen: mvScreen): void {
     this.isLoading = true;
 
-    if (screen.id === 0) {
-      const postData = {
-        tenantId: 1,
-        screenName: screen.screenName,
-        screenType: screen.screenType,
-        placementType: screen.placementType,
-        basePrice: screen.basePrice,
-        status: screen.status,
-        createdBy: 1,
-        screenInfo: {
-          macAddress: screen.macAddress,
-          resolution: screen.resolution,
-          orientation: screen.orientation,
-          screenSizeInch: screen.screenSizeInch,
-          manufacturer: screen.manufacturer,
+    const request$ = screen.id === 0
+      ? this.screenService.addScreen(toPostScreen(screen))
+      : this.screenService.updateScreen(toUpdateScreen(screen));
+
+    request$
+      .pipe(takeUntil(this.destroy$), finalize(() => (this.isLoading = false)))
+      .subscribe({
+        next: () => {
+          this.getScreens();
+          this.cancelForm();
         },
-      };
-
-      this.screenService
-        .addScreen(postData)
-        .pipe(takeUntil(this.destroy$), finalize(() => (this.isLoading = false)))
-        .subscribe({
-          next: () => {
-            this.getScreens();
-            this.cancelForm();
-          },
-          error: () => {
-            this.errorMessage = "Failed to save screen";
-          },
-        });
-
-    } else {
-      const updateData = {
-        id: screen.id,
-        screenName: screen.screenName,
-        screenType: screen.screenType,
-        placementType: screen.placementType,
-        basePrice: screen.basePrice,
-        status: screen.status,
-        screenInfo: {
-          resolution: screen.resolution,
-          orientation: screen.orientation,
-          screenSizeInch: screen.screenSizeInch,
-          manufacturer: screen.manufacturer,
+        error: () => {
+          this.errorMessage = "Failed to save screen";
         },
-      };
-
-      this.screenService
-        .updateScreen(updateData)
-        .pipe(takeUntil(this.destroy$), finalize(() => (this.isLoading = false)))
-        .subscribe({
-          next: () => {
-            this.getScreens();
-            this.cancelForm();
-          },
-          error: () => {
-            this.errorMessage = "Failed to update screen";
-          },
-        });
-    }
+      });
   }
-
-  // ─── Delete ─────────────────────────────────────────────────────────────────
+  // ─── Delete ──────────────────────────────
 
   deleteScreen(id: number): void {
     if (confirm("Are you sure you want to delete this screen?")) {

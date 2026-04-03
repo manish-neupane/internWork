@@ -1,7 +1,7 @@
 <div class="grid-wrapper">
   <table>
 
-    <!-- ─── Header ───────────────────────────────────────────────────────────── -->
+    <!-- Header -->
     <thead>
       <tr>
         <th *ngFor="let col of config.columns">{{ col.columnName }}</th>
@@ -9,14 +9,14 @@
       </tr>
     </thead>
 
-    <!-- ─── Body ─────────────────────────────────────────────────────────────── -->
+    <!-- Body -->
     <tbody>
       <tr *ngFor="let row of config.dataSource.data">
         <td *ngFor="let col of columns">{{ getValue(row, col) }}</td>
-        <td>
+        <td class="actions">
+          <button (click)="onView(row)">View</button>
           <button (click)="onEdit(row)">Edit</button>
           <button (click)="onDelete(row)">Delete</button>
-         <button (click)="onView(row)">View</button>
         </td>
       </tr>
 

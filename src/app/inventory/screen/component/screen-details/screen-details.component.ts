@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule, CurrencyPipe, LowerCasePipe } from '@angular/common';
 
 import { mvScreen } from '../../model/screenModel';
@@ -11,9 +11,9 @@ import { mvScreen } from '../../model/screenModel';
   templateUrl: './screen-details.component.html',
   styleUrl: './screen-details.component.css',
 })
-export class ScreenDetailsComponent {
+export class ScreenDetailsComponent implements OnInit {
 
-  // ─── Inputs & Outputs ────────────────────────────────────────────────────────
+  // ─── Inputs & Outputs ─────────────────────
 
   @Input() show = false;
   @Input() screen = {} as mvScreen;
@@ -21,7 +21,10 @@ export class ScreenDetailsComponent {
   @Output() close = new EventEmitter<void>();
   @Output() edit  = new EventEmitter<mvScreen>();
 
-  // ─── Events ──────────────────────────────────────────────────────────────────
+  //-----------lifecycle hooks-----------------
+  ngOnInit(): void {}
+
+  // ─── Events ─────────────────────
 
   onClose(): void {
     this.close.emit();

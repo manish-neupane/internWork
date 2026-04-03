@@ -1,3 +1,5 @@
+// ─── View Models ─────────────────────────────────────────────────────────────
+
 export interface mvScreen {
   id: number;
   tenantId: number;
@@ -14,15 +16,8 @@ export interface mvScreen {
   manufacturer?: string;
 }
 
-// MvScreenSearchFilter
-export interface ScreenSearchFilter {
-  screenType?: string;
-  status?: string;
-  tenantId?: number;
-  searchText?: string;
-}
+// ─── Request Models ───────────────────────────────────────────────────────────
 
-// MvPostScreen
 export interface PostScreen {
   tenantId: number;
   screenName: string;
@@ -40,8 +35,7 @@ export interface PostScreen {
   };
 }
 
-//  MvPutScreen
-export interface PutScreen {
+export interface UpdateScreen {
   id: number;
   screenName: string;
   screenType: string;
@@ -56,15 +50,54 @@ export interface PutScreen {
   };
 }
 
-//  MvDeleteScreen
 export interface DeleteScreen {
   id: number;
   updatedBy: number;
 }
 
-// ApiResponse<T>
-export interface ApiResponse<T> {
-  success: boolean;
-  message: string;
-  data: T;
+// ─── Search Filter ────────────────────────────────────────────────────────────
+
+export interface ScreenSearchFilter {
+  screenType?: string;
+  status?: string;
+  tenantId?: number;
+  searchText?: string;
+}
+
+// ─── Mappers ──────────────────────────────────────────────────────────────────
+
+export function toPostScreen(screen: mvScreen): PostScreen {
+  return {
+    tenantId: screen.tenantId,
+    screenName: screen.screenName,
+    screenType: screen.screenType,
+    placementType: screen.placementType,
+    basePrice: screen.basePrice,
+    status: screen.status,
+    createdBy: 1,
+    screenInfo: {
+      macAddress: screen.macAddress,
+      resolution: screen.resolution,
+      orientation: screen.orientation,
+      screenSizeInch: screen.screenSizeInch,
+      manufacturer: screen.manufacturer,
+    },
+  };
+}
+
+export function toUpdateScreen(screen: mvScreen): UpdateScreen {
+  return {
+    id: screen.id,
+    screenName: screen.screenName,
+    screenType: screen.screenType,
+    placementType: screen.placementType,
+    basePrice: screen.basePrice,
+    status: screen.status,
+    screenInfo: {
+      resolution: screen.resolution,
+      orientation: screen.orientation,
+      screenSizeInch: screen.screenSizeInch,
+      manufacturer: screen.manufacturer,
+    },
+  };
 }
