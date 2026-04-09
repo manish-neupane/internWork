@@ -1,30 +1,52 @@
 <div class="grid-wrapper">
-  <table>
 
-    <!-- Header -->
-    <thead>
+  <span class="p-input-icon-left mb-3">
+    <i class="pi pi-search"></i>
+    <input
+      pInputText
+      type="text"
+      placeholder="Search..."
+      (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+  </span>
+
+  <p-table
+    #dt
+    [value]="config.dataSource.data"
+    [paginator]="true"
+    [rows]="pageRows"
+    [rowsPerPageOptions]="[5, 10, 25, 50]"
+    [globalFilterFields]="filterFields"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    styleClass="p-datatable-striped p-datatable-sm">
+
+    <ng-template pTemplate="header">
       <tr>
-        <th *ngFor="let col of config.columns">{{ col.columnName }}</th>
+        <th *ngFor="let col of config.columns" [pSortableColumn]="col.name">
+          {{ col.columnName }}
+          <p-sortIcon [field]="col.name" />
+        </th>
         <th>Actions</th>
       </tr>
-    </thead>
+    </ng-template>
 
-    <!-- Body -->
-    <tbody>
-      <tr *ngFor="let row of config.dataSource.data">
-        <td *ngFor="let col of columns">{{ getValue(row, col) }}</td>
-        <td class="actions">
-          <button (click)="onView(row)">View</button>
-          <button (click)="onEdit(row)">Edit</button>
-          <button (click)="onDelete(row)">Delete</button>
+    <ng-template pTemplate="body" let-row>
+      <tr>
+        <td *ngFor="let col of config.columns">{{ getValue(row, col.name) }}</td>
+        <td>
+          <button (click)="rowView.emit(row)">View</button>
+          <button (click)="rowEdit.emit(row)">Edit</button>
+          <button (click)="rowDelete.emit(row.id)">Delete</button>
         </td>
       </tr>
+    </ng-template>
 
-      <!-- Empty State -->
-      <tr *ngIf="config.dataSource.data.length === 0">
-        <td [attr.colspan]="config.columns.length + 1">No data found</td>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="config.columns.length + 1">No data found.</td>
       </tr>
-    </tbody>
+    </ng-template>
 
-  </table>
+  </p-table>
+
 </div>

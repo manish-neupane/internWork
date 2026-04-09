@@ -3,26 +3,21 @@
 
     <h3>{{ isNewScreen ? 'Add New Screen' : 'Edit Screen' }}</h3>
 
-    <form [formGroup]="addEditForm" (ngSubmit)="onSubmit()">
+    <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
 
-      <!-- ─── Basic Information ──────────────────────────────────────────────── -->
+    <form *ngIf="addEditForm" [formGroup]="addEditForm" (ngSubmit)="onSubmit()">
 
       <div>
         <label>Screen Name: *</label>
-        <input
-          type="text"
-          formControlName="screenName"
-          placeholder="Enter screen name">
+        <input type="text" formControlName="screenName" placeholder="Enter screen name">
         <span *ngIf="addEditForm.get('screenName')?.hasError('required') && addEditForm.get('screenName')?.touched">
           Screen Name is required
         </span>
-
       </div>
 
       <div>
         <label>Screen Type: *</label>
-        <select
-          formControlName="screenType">
+        <select formControlName="screenType">
           <option value="">Select Type</option>
           <option value="LED">LED</option>
           <option value="LCD">LCD</option>
@@ -33,8 +28,7 @@
 
       <div>
         <label>Placement Type: *</label>
-        <select
-          formControlName="placementType">
+        <select formControlName="placementType">
           <option value="">Select Placement</option>
           <option value="Wall Mount">Wall Mount</option>
           <option value="Stand">Stand</option>
@@ -42,46 +36,29 @@
         </select>
       </div>
 
-   <div>
-
-
-  <label>Base Price ($): *</label>
-  <input
-    type="number"
-    formControlName="basePrice"
-    min="0"
-    step="0.01"
-    placeholder="0.00">
-  
-  <span *ngIf="addEditForm.get('basePrice')?.hasError('required') && addEditForm.get('basePrice')?.touched">
-    Base Price is required
-  </span>
-  
-  <span *ngIf="addEditForm.get('basePrice')?.hasError('min') && addEditForm.get('basePrice')?.touched">
-    Base Price must be greater than 0
-  </span>
-</div>
-
+      <div>
+        <label>Base Price ($): *</label>
+        <input type="number" formControlName="basePrice" min="0" step="0.01" placeholder="0.00">
+        <span *ngIf="addEditForm.get('basePrice')?.hasError('required') && addEditForm.get('basePrice')?.touched">
+          Base Price is required
+        </span>
+        <span *ngIf="addEditForm.get('basePrice')?.hasError('min') && addEditForm.get('basePrice')?.touched">
+          Base Price must be greater than 0
+        </span>
+      </div>
 
       <div>
         <label>Status: *</label>
-        <select
-          formControlName="status">
+        <select formControlName="status">
           <option value="Active">Active</option>
           <option value="Inactive">Inactive</option>
           <option value="Maintenance">Maintenance</option>
         </select>
       </div>
 
-      <!-- ─── Hardware Information ──────────────────────────────────────────── -->
-
       <div>
         <label>MAC Address: *</label>
-        <input
-          type="text"
-          formControlName="macAddress"
-          placeholder="XX:XX:XX:XX:XX:XX"
-          pattern="^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$">
+        <input type="text" formControlName="macAddress" placeholder="XX:XX:XX:XX:XX:XX">
         <span class="helper-text">Format: XX:XX:XX:XX:XX:XX</span>
         <span *ngIf="addEditForm.get('macAddress')?.hasError('pattern') && addEditForm.get('macAddress')?.touched">
           Please enter a valid MAC address
@@ -93,18 +70,13 @@
 
       <div>
         <label>Resolution: *</label>
-        <input
-          type="text"
-          formControlName="resolution"
-          placeholder="1920x1080"
-          pattern="^\d{3,4}x\d{3,4}$">
+        <input type="text" formControlName="resolution" placeholder="1920x1080">
         <span class="helper-text">Format: WidthxHeight (e.g., 1920x1080)</span>
       </div>
 
       <div>
         <label>Orientation: *</label>
-        <select
-          formControlName="orientation">
+        <select formControlName="orientation">
           <option value="Landscape">Landscape</option>
           <option value="Portrait">Portrait</option>
         </select>
@@ -112,24 +84,16 @@
 
       <div>
         <label>Screen Size (inches):</label>
-        <input
-          type="number"
-          formControlName="screenSizeInch"
-          placeholder="Screen size in inches">
+        <input type="number" formControlName="screenSizeInch" placeholder="Screen size in inches">
       </div>
 
       <div>
         <label>Manufacturer:</label>
-        <input
-          type="text"
-          formControlName="manufacturer"
-          placeholder="Enter manufacturer name">
+        <input type="text" formControlName="manufacturer" placeholder="Enter manufacturer name">
       </div>
 
-      <!-- ─── Actions ───────────────────────────────────────────────────────── -->
-
       <div class="button-group">
-        <button type="submit">
+        <button type="submit" [disabled]="isLoading">
           {{ isNewScreen ? 'Create Screen' : 'Update Screen' }}
         </button>
         <button type="button" (click)="onCancel()">Cancel</button>

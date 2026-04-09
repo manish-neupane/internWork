@@ -1,93 +1,123 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { FormGroup,FormControl, Validators } from '@angular/forms';
-
-import { mvScreen } from '../../model/screenModel';
-
+import {
+  Component, Input, Output, EventEmitter,
+  OnChanges, SimpleChanges,
+} from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { ReactiveFormsModule, FormGroup, Validators, FormBuilder } from "@angular/forms";
+import { mvScreen, PostScreen, UpdateScreen } from "../../model/screenModel";
+import { ScreenService } from "../../service/screen.service";
+import { finalize, Subject, takeUntil } from "rxjs";
 
 @Component({
-  selector: 'screen-edit-form',
+  selector: "screen-edit-form",
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
-  templateUrl: './screen-create-edit.component.html',
-  styleUrl: './screen-create-edit.component.css',
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: "./screen-create-edit.component.html",
+  styleUrl: "./screen-create-edit.component.css",
 })
-export class ScreenCreateEditComponent implements OnInit,OnChanges {
+export class ScreenCreateEditComponent implements OnChanges {
 
   // ─── Inputs & Outputs ────────────────────────────────────────────────────────
 
-  @Input() screen?: mvScreen;
+  @Input() screen!: mvScreen;
 
-  @Output() save   = new EventEmitter<mvScreen>();
+  @Output() saved  = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
 
+  // ─── State ───────────────────────────────────────────────────────────────────
 
+  addEditForm!: FormGroup;
+  isLoading    = false;
+  errorMessage = "";
 
   // ─── Getters ─────────────────────────────────────────────────────────────────
 
   get isNewScreen(): boolean {
     return this.screen?.id === 0;
   }
-  
-  
-  // ─── Lifecycle Hooks ─────────────────────────────────────────────────────────
-  
-  ngOnInit(): void {}
 
-  ngOnChanges(): void {
-    if (this.screen) {
-      this.addEditForm.patchValue({
-        id: this.screen.id,
-        tenantId: this.screen.tenantId,
-        tenantName: this.screen.tenantName,
-        screenName: this.screen.screenName,
-        screenType: this.screen.screenType,
-        placementType: this.screen.placementType,
-        basePrice: this.screen.basePrice,
-        status: this.screen.status,
-        macAddress: this.screen.macAddress,
-        resolution: this.screen.resolution,
-        orientation: this.screen.orientation,
-        screenSizeInch: this.screen.screenSizeInch,
-        manufacturer: this.screen.manufacturer,
+  // ─── Constructor ─────────────────────────────────────────────────────────────
 
-      });
+  constructor(private fb: FormBuilder, private screenService: ScreenService) {}
 
-    }}
+  // ─── Lifecycle ───────────────────────────────────────────────────────────────
+  private destroy$ = new Subject<void>();
+
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['screen'] && this.screen?.id !== undefined) {
+      this.errorMessage = '';
+      this.buildForm();
+    }
+
+    
+  }
+
+ 
+
+  private buildForm(): void {
+    this.addEditForm = this.fb.group({
+      id:             [this.screen.id],
+      tenantId:       [this.screen.tenantId],
+      tenantName:     [this.screen.tenantName],
+      screenName:     [this.screen.screenName,     Validators.required],
+      screenType:     [this.screen.screenType,     Validators.required],
+      placementType:  [this.screen.placementType,  Validators.required],
+      basePrice:      [this.screen.basePrice,      [Validators.required, Validators.min(0)]],
+      status:         [this.screen.status,         Validators.required],
+      macAddress:     [this.screen.macAddress,     [Validators.required, Validators.pattern(/^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$/)]],
+      resolution:     [this.screen.resolution,     [Validators.required, Validators.pattern(/^\d{3,4}x\d{3,4}$/)]],
+      orientation:    [this.screen.orientation,    Validators.required],
+      screenSizeInch: [this.screen.screenSizeInch],
+      manufacturer:   [this.screen.manufacturer],
+    });
+  }
 
   // ─── Events ──────────────────────────────────────────────────────────────────
-onSubmit(): void {
-  console.log('Form errors:', this.addEditForm.errors);
-  Object.keys(this.addEditForm.controls).forEach(key => {
-    const control = this.addEditForm.get(key);
-    if (control?.invalid) {
-      console.log('Invalid field:', key, control.errors);
-    }
-  });
 
-  if (this.addEditForm.invalid) return;
-  this.save.emit(this.addEditForm.value as mvScreen);
-}
+  onSubmit(): void {
+    if (this.addEditForm.invalid) return;
+
+    this.isLoading    = true;
+    this.errorMessage = '';
+
+    if (this.isNewScreen) {
+      const payload = { tenantId: 2, ...this.addEditForm.value } as PostScreen;
+      this.screenService.addScreen(payload)
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: () => { this.isLoading = false; this.saved.emit(); },
+        error: () => { this.isLoading = false; this.errorMessage = "Failed to save screen"; },
+      });
+    } else {
+      const payload = { ...this.addEditForm.value } as UpdateScreen;
+      this.screenService.updateScreen(payload)
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: () => { this.isLoading = false; this.saved.emit(); },
+        error: () => { this.isLoading = false; this.errorMessage = "Failed to update screen"; },
+      });
+    }
+  }
 
   onCancel(): void {
     this.cancel.emit();
   }
 
-  addEditForm = new FormGroup({
-  id: new FormControl(),
-  tenantId: new FormControl(),
-  tenantName: new FormControl(''),
-  screenName: new FormControl('',Validators.required),
-  screenType: new FormControl('',Validators.required),
-  placementType: new FormControl('',Validators.required),
-  basePrice: new FormControl(0,[Validators.required, Validators.min(0)]),
-  status: new FormControl('',Validators.required),
-  macAddress: new FormControl('',[Validators.pattern(/^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$/),Validators.required]),
-  resolution: new FormControl('',[Validators.required, Validators.pattern(/^\d{3,4}x\d{3,4}$/)]),
-  orientation: new FormControl('',Validators.required),
-  screenSizeInch: new FormControl(),
-  manufacturer: new FormControl(''),
-});
-}
 
+// --- Destroy lifeCycle ────────────────────────────────────────────────────────────────────
+    ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+}

@@ -2,8 +2,8 @@ import { Component, OnInit, OnDestroy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { finalize, Subject, takeUntil } from "rxjs";
-
 import { ScreenService } from "../../service/screen.service";
+import { DialogModule } from "primeng/dialog";
 import { mvScreen, ScreenSearchFilter, toPostScreen, toUpdateScreen } from "../../model/screenModel";
 import { ScreenCreateEditComponent } from "../screen-create-edit/screen-create-edit.component";
 import { ScreenDetailsComponent } from "../screen-details/screen-details.component";
@@ -11,52 +11,51 @@ import { ApiResponse } from "../../../../shared/model/sharedModel";
 import { gridConfig } from "../../../../shared/model/grid-config.model";
 import { screenColumns } from "./screen-list-columns";
 import { GridComponent } from "../../../../shared/component/grid/grid.component";
-import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
-
-
+import { ReactiveFormsModule } from "@angular/forms";
+import { ButtonModule } from "primeng/button";
 
 @Component({
   selector: "screen-list",
   standalone: true,
-  imports: [CommonModule, FormsModule, ScreenCreateEditComponent, ScreenDetailsComponent, ReactiveFormsModule, GridComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ScreenCreateEditComponent,
+    ScreenDetailsComponent,
+    ReactiveFormsModule,
+    GridComponent,
+    DialogModule,
+    ButtonModule,
+  ],
   templateUrl: "./screen-list.component.html",
   styleUrl: "./screen-list.component.css",
 })
 export class ScreenComponent implements OnInit, OnDestroy {
 
-  // ─── Grid Config ─────────────────────────
+  // ─── Grid Config ─────────────────────────────────────────────────────────────
 
   screenConfig: gridConfig<mvScreen> = {
     columns: screenColumns,
-    dataSource: {
-      data: [],
-    },
+    dataSource: { data: [] },
   };
 
-  // ─── State ───────────────────────────────
+  // ─── State ───────────────────────────────────────────────────────────────────
 
-  showForm = false;
-  currentScreen = {} as mvScreen;
-  isLoading = false;
-  errorMessage = "";
-  filter = {} as ScreenSearchFilter;
+  showForm      = false;
+  currentScreen = { id: 0 } as mvScreen; // id: 0 so ngOnChanges guard passes
+  isLoading     = false;
+  errorMessage  = "";
+  filter        = {} as ScreenSearchFilter;
 
-  // ─── Details Panel ────────────────────────
+  // ─── Details Panel ───────────────────────────────────────────────────────────
 
-  private _showDetails = false;
+  showDetails = false;
 
-  public get showDetails() {
-    return this._showDetails;
-  }
+  // ─── Lifecycle ───────────────────────────────────────────────────────────────
 
-  public set showDetails(value) {
-    this._showDetails = value;
-  }
-
-  // ─── Lifecycle ────────────────────────
   private destroy$ = new Subject<void>();
 
-  constructor(private screenService: ScreenService) { }
+  constructor(private screenService: ScreenService) {}
 
   ngOnInit(): void {
     this.getScreens();
@@ -67,35 +66,33 @@ export class ScreenComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  // ─── Data ─────────────────────────────
+  // ─── Data ────────────────────────────────────────────────────────────────────
 
   getScreens(): void {
-    this.isLoading = true;
+    this.isLoading   = true;
+    this.errorMessage = "";
 
     this.screenService
       .getScreens(this.filter)
-
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntil(this.destroy$), finalize(() => (this.isLoading = false)))
       .subscribe({
         next: (response: ApiResponse<mvScreen[]>) => {
           if (response.success && response.data) {
             this.screenConfig.dataSource.data = response.data;
             this.screenConfig = { ...this.screenConfig };
           }
-          this.isLoading = false;
         },
         error: (error) => {
           console.error(error);
           this.errorMessage = "Failed to load screens";
-          this.isLoading = false;
         },
       });
   }
 
-  // ─── Add / Edit / Cancel ──────────────
+  // ─── Add / Edit / Cancel ─────────────────────────────────────────────────────
 
   addScreen(): void {
-    this.currentScreen = {id:0} as mvScreen;
+    this.currentScreen = { id: 0 } as mvScreen; // id: 0 triggers isNewScreen correctly
     this.showForm = true;
   }
 
@@ -106,19 +103,27 @@ export class ScreenComponent implements OnInit, OnDestroy {
 
   cancelForm(): void {
     this.showForm = false;
-    this.currentScreen = {} as mvScreen;
   }
 
-  // ─── Details ──────────────────────
+  onSaved(): void {
+    this.showForm = false;
+    this.getScreens();
+  }
+
+  get isNewScreen(): boolean {
+    return this.currentScreen?.id === 0;
+  }
+
+  // ─── Details ─────────────────────────────────────────────────────────────────
 
   viewDetails(screen: mvScreen): void {
     this.currentScreen = { ...screen };
-    this.showDetails = true;
+    this.showDetails   = true;
   }
 
   closeDetails(): void {
-    this.showDetails = false;
-    this.currentScreen = {} as mvScreen;
+    this.showDetails  = false;
+    this.currentScreen = { id: 0 } as mvScreen;
   }
 
   editFromDetails(screen: mvScreen): void {
@@ -126,28 +131,7 @@ export class ScreenComponent implements OnInit, OnDestroy {
     this.editScreen(screen);
   }
 
-  // ─── Save ──────────────────────────────
-
-  saveScreen(screen: mvScreen): void {
-    this.isLoading = true;
-
-    const request$ = screen.id === 0
-      ? this.screenService.addScreen(toPostScreen(screen))
-      : this.screenService.updateScreen(toUpdateScreen(screen));
-
-    request$
-      .pipe(takeUntil(this.destroy$), finalize(() => (this.isLoading = false)))
-      .subscribe({
-        next: () => {
-          this.getScreens();
-          this.cancelForm();
-        },
-        error: () => {
-          this.errorMessage = "Failed to save screen";
-        },
-      });
-  }
-  // ─── Delete ──────────────────────────────
+  // ─── Delete ──────────────────────────────────────────────────────────────────
 
   deleteScreen(id: number): void {
     if (confirm("Are you sure you want to delete this screen?")) {
@@ -157,12 +141,8 @@ export class ScreenComponent implements OnInit, OnDestroy {
         .deleteScreen({ id: id, updatedBy: 1 })
         .pipe(takeUntil(this.destroy$), finalize(() => (this.isLoading = false)))
         .subscribe({
-          next: () => {
-            this.getScreens();
-          },
-          error: () => {
-            this.errorMessage = "Failed to delete screen";
-          },
+          next: () => this.getScreens(),
+          error: () => (this.errorMessage = "Failed to delete screen"),
         });
     }
   }

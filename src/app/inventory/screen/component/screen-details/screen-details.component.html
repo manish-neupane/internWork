@@ -1,106 +1,92 @@
-<div *ngIf="show" class="modal-overlay" (click)="onClose()">
-  <div class="modal-container" (click)="$event.stopPropagation()">
+<!-- ✅ p-dialog replaces *ngIf — component always in DOM -->
+<p-dialog
+  [(visible)]="isVisible"
+  [modal]="true"
+  [closable]="true"
+  [dismissableMask]="true"
+  (onHide)="onClose()"
+  header="Screen Details"
+  [style]="{ width: '40rem' }">
 
-    <!-- ─── Header ───────────────────────────────────────────────────────────── -->
-    <div class="modal-header">
-      <h3>Screen Details</h3>
-      <button class="close-btn" (click)="onClose()">×</button>
-    </div>
+  <div class="modal-body">
+    <div class="details-grid">
 
-    <!-- ─── Body ─────────────────────────────────────────────────────────────── -->
-    <div class="modal-body">
-      <div class="details-grid">
-
-        <!-- Basic Information -->
-        <div class="details-section">
-          <h4>Basic Information</h4>
-
-          <div class="detail-row">
-            <label>Screen Name:</label>
-            <span>{{ screen.screenName || 'Not specified' }}</span>
-          </div>
-
-          <div class="detail-row">
-            <label>Screen Type:</label>
-            <span>{{ screen.screenType || 'Not specified' }}</span>
-          </div>
-
-          <div class="detail-row">
-            <label>Placement Type:</label>
-            <span>{{ screen.placementType || 'Not specified' }}</span>
-          </div>
-
-          <div class="detail-row">
-            <label>Base Price:</label>
-            <span>{{ screen.basePrice | currency }}</span>
-          </div>
-
-          <div class="detail-row">
-            <label>Status:</label>
-            <span [class]="'status-badge status-' + (screen.status | lowercase)">
-              {{ screen.status }}
-            </span>
-          </div>
+      <!-- Basic Information -->
+      <div class="details-section">
+        <h4>Basic Information</h4>
+        <div class="detail-row">
+          <label>Screen Name:</label>
+          <span>{{ screen.screenName || 'Not specified' }}</span>
         </div>
-
-        <!-- Hardware Information -->
-        <div class="details-section">
-          <h4>Hardware Information</h4>
-
-          <div class="detail-row">
-            <label>MAC Address:</label>
-            <span>{{ screen.macAddress || 'Not specified' }}</span>
-          </div>
-
-          <div class="detail-row">
-            <label>Resolution:</label>
-            <span>{{ screen.resolution || 'Not specified' }}</span>
-          </div>
-
-          <div class="detail-row">
-            <label>Orientation:</label>
-            <span>{{ screen.orientation || 'Not specified' }}</span>
-          </div>
-
-          <div class="detail-row">
-            <label>Screen Size:</label>
-            <span>{{ screen.screenSizeInch ? screen.screenSizeInch + '"' : 'Not specified' }}</span>
-          </div>
-
-          <div class="detail-row">
-            <label>Manufacturer:</label>
-            <span>{{ screen.manufacturer || 'Not specified' }}</span>
-          </div>
+        <div class="detail-row">
+          <label>Screen Type:</label>
+          <span>{{ screen.screenType || 'Not specified' }}</span>
         </div>
-
-        <!-- Organization Information -->
-        <div class="details-section">
-          <h4>Organization Information</h4>
-
-          <div class="detail-row">
-            <label>Tenant Name:</label>
-            <span>{{ screen.tenantName || 'Not specified' }}</span>
-          </div>
-
-          <div class="detail-row">
-            <label>Tenant ID:</label>
-            <span>{{ screen.tenantId || 'Not specified' }}</span>
-          </div>
-
-          <div class="detail-row">
-            <label>Screen ID:</label>
-            <span>{{ screen.id }}</span>
-          </div>
+        <div class="detail-row">
+          <label>Placement Type:</label>
+          <span>{{ screen.placementType || 'Not specified' }}</span>
         </div>
-
+        <div class="detail-row">
+          <label>Base Price:</label>
+          <span>{{ screen.basePrice | currency }}</span>
+        </div>
+        <div class="detail-row">
+          <label>Status:</label>
+          <span [class]="'status-badge status-' + (screen.status | lowercase)">
+            {{ screen.status }}
+          </span>
+        </div>
       </div>
-    </div>
 
-    <!-- ─── Footer ───────────────────────────────────────────────────────────── -->
-    <div class="modal-footer">
-      <button class="btn-secondary" (click)="onClose()">Close</button>
-      <button class="btn-primary" (click)="onEdit()">Edit Screen</button>
-    </div>
+      <!-- Hardware Information -->
+      <div class="details-section">
+        <h4>Hardware Information</h4>
+        <div class="detail-row">
+          <label>MAC Address:</label>
+          <span>{{ screen.macAddress || 'Not specified' }}</span>
+        </div>
+        <div class="detail-row">
+          <label>Resolution:</label>
+          <span>{{ screen.resolution || 'Not specified' }}</span>
+        </div>
+        <div class="detail-row">
+          <label>Orientation:</label>
+          <span>{{ screen.orientation || 'Not specified' }}</span>
+        </div>
+        <div class="detail-row">
+          <label>Screen Size:</label>
+          <span>{{ screen.screenSizeInch ? screen.screenSizeInch + '"' : 'Not specified' }}</span>
+        </div>
+        <div class="detail-row">
+          <label>Manufacturer:</label>
+          <span>{{ screen.manufacturer || 'Not specified' }}</span>
+        </div>
+      </div>
 
+      <!-- Organization Information -->
+      <div class="details-section">
+        <h4>Organization Information</h4>
+        <div class="detail-row">
+          <label>Tenant Name:</label>
+          <span>{{ screen.tenantName || 'Not specified' }}</span>
+        </div>
+        <div class="detail-row">
+          <label>Tenant ID:</label>
+          <span>{{ screen.tenantId || 'Not specified' }}</span>
+        </div>
+        <div class="detail-row">
+          <label>Screen ID:</label>
+          <span>{{ screen.id }}</span>
+        </div>
+      </div>
+
+    </div>
   </div>
-</div>
+
+  <!-- ✅ p-dialog footer via ng-template -->
+  <ng-template pTemplate="footer">
+    <button class="btn-secondary" (click)="onClose()">Close</button>
+    <button class="btn-primary" (click)="onEdit()">Edit Screen</button>
+  </ng-template>
+
+</p-dialog>
