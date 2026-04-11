@@ -1,13 +1,14 @@
 <div class="grid-wrapper">
 
-  <span class="p-input-icon-left mb-3">
-    <i class="pi pi-search"></i>
+  <div class="search-bar">
+    <i class="pi pi-search search-icon"></i>
     <input
       pInputText
       type="text"
       placeholder="Search..."
+      class="search-input"
       (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
-  </span>
+  </div>
 
   <p-table
     #dt
@@ -18,15 +19,17 @@
     [globalFilterFields]="filterFields"
     [showCurrentPageReport]="true"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    styleClass="p-datatable-striped p-datatable-sm">
+    styleClass="p-datatable-striped p-datatable-sm p-datatable-gridlines">
 
     <ng-template pTemplate="header">
       <tr>
         <th *ngFor="let col of config.columns" [pSortableColumn]="col.name">
-          {{ col.columnName }}
-          <p-sortIcon [field]="col.name" />
+          <div class="th-content">
+            {{ col.columnName }}
+            <p-sortIcon [field]="col.name" />
+          </div>
         </th>
-        <th>Actions</th>
+        <th class="actions-col">Actions</th>
       </tr>
     </ng-template>
 
@@ -34,16 +37,42 @@
       <tr>
         <td *ngFor="let col of config.columns">{{ getValue(row, col.name) }}</td>
         <td>
-          <button (click)="rowView.emit(row)">View</button>
-          <button (click)="rowEdit.emit(row)">Edit</button>
-          <button (click)="rowDelete.emit(row.id)">Delete</button>
+          <div class="action-buttons">
+            <p-button
+              icon="pi pi-eye"
+              severity="info"
+              [text]="true"
+              [rounded]="true"
+              pTooltip="View"
+              tooltipPosition="top"
+              (onClick)="rowView.emit(row)" />
+            <p-button
+              icon="pi pi-pencil"
+              severity="warn"
+              [text]="true"
+              [rounded]="true"
+              pTooltip="Edit"
+              tooltipPosition="top"
+              (onClick)="rowEdit.emit(row)" />
+            <p-button
+              icon="pi pi-trash"
+              severity="danger"
+              [text]="true"
+              [rounded]="true"
+              pTooltip="Delete"
+              tooltipPosition="top"
+              (onClick)="rowDelete.emit(row)" />
+          </div>
         </td>
       </tr>
     </ng-template>
 
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td [attr.colspan]="config.columns.length + 1">No data found.</td>
+        <td [attr.colspan]="config.columns.length + 1" class="empty-message">
+          <i class="pi pi-inbox"></i>
+          <span>No data found</span>
+        </td>
       </tr>
     </ng-template>
 

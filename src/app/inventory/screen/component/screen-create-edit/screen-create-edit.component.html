@@ -1,104 +1,93 @@
-<div class="screen-form-container" *ngIf="screen">
-  <div class="screen-form-card">
+<p-dialog
+  [(visible)]="isOpen"
+  [header]="isNewScreen ? 'Add Screen' : 'Edit Screen'"
+  [modal]="true"
+  [draggable]="true"
+  [resizable]="false"
+  [style]="{ width: '40rem' }"
+  (onHide)="close()"
+>
+  <ng-template pTemplate="content">
+    <form [formGroup]="formGroup" class="flex flex-column gap-3">
 
-    <h3>{{ isNewScreen ? 'Add New Screen' : 'Edit Screen' }}</h3>
-
-    <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
-
-    <form *ngIf="addEditForm" [formGroup]="addEditForm" (ngSubmit)="onSubmit()">
-
-      <div>
-        <label>Screen Name: *</label>
-        <input type="text" formControlName="screenName" placeholder="Enter screen name">
-        <span *ngIf="addEditForm.get('screenName')?.hasError('required') && addEditForm.get('screenName')?.touched">
-          Screen Name is required
-        </span>
+      <div class="flex flex-column gap-1">
+        <label>Screen Name *</label>
+        <input pInputText formControlName="screenName" placeholder="Enter screen name" />
+        <small *ngIf="formGroup.get('screenName')?.invalid && formGroup.get('screenName')?.touched">
+          Screen name is required
+        </small>
       </div>
 
-      <div>
-        <label>Screen Type: *</label>
-        <select formControlName="screenType">
-          <option value="">Select Type</option>
-          <option value="LED">LED</option>
-          <option value="LCD">LCD</option>
-          <option value="OLED">OLED</option>
-          <option value="Projector">Projector</option>
-        </select>
+      <div class="flex gap-3">
+        <div class="flex flex-column gap-1 flex-1">
+          <label>Screen Type *</label>
+          <p-dropdown [options]="screenTypeOptions" optionLabel="label" optionValue="value"
+            formControlName="screenType" placeholder="Select type" />
+        </div>
+        <div class="flex flex-column gap-1 flex-1">
+          <label>Placement Type *</label>
+          <p-dropdown [options]="placementTypeOptions" optionLabel="label" optionValue="value"
+            formControlName="placementType" placeholder="Select placement" />
+        </div>
       </div>
 
-      <div>
-        <label>Placement Type: *</label>
-        <select formControlName="placementType">
-          <option value="">Select Placement</option>
-          <option value="Wall Mount">Wall Mount</option>
-          <option value="Stand">Stand</option>
-          <option value="Ceiling">Ceiling</option>
-        </select>
+      <div class="flex gap-3">
+        <div class="flex flex-column gap-1 flex-1">
+          <label>Status *</label>
+          <p-dropdown [options]="statusOptions" optionLabel="label" optionValue="value"
+            formControlName="status" placeholder="Select status" />
+        </div>
+        <div class="flex flex-column gap-1 flex-1">
+          <label>Orientation *</label>
+          <p-dropdown [options]="orientationOptions" optionLabel="label" optionValue="value"
+            formControlName="orientation" placeholder="Select orientation" />
+        </div>
       </div>
 
-      <div>
-        <label>Base Price ($): *</label>
-        <input type="number" formControlName="basePrice" min="0" step="0.01" placeholder="0.00">
-        <span *ngIf="addEditForm.get('basePrice')?.hasError('required') && addEditForm.get('basePrice')?.touched">
-          Base Price is required
-        </span>
-        <span *ngIf="addEditForm.get('basePrice')?.hasError('min') && addEditForm.get('basePrice')?.touched">
-          Base Price must be greater than 0
-        </span>
+      <div class="flex gap-3">
+        <div class="flex flex-column gap-1 flex-1">
+          <label>MAC Address *</label>
+          <input pInputText formControlName="macAddress" placeholder="XX:XX:XX:XX:XX:XX" />
+          <small *ngIf="formGroup.get('macAddress')?.invalid && formGroup.get('macAddress')?.touched">
+            Valid MAC address required (XX:XX:XX:XX:XX:XX)
+          </small>
+        </div>
+        <div class="flex flex-column gap-1 flex-1">
+          <label>Resolution *</label>
+          <input pInputText formControlName="resolution" placeholder="1920x1080" />
+          <small *ngIf="formGroup.get('resolution')?.invalid && formGroup.get('resolution')?.touched">
+            Valid resolution required (e.g. 1920x1080)
+          </small>
+        </div>
       </div>
 
-      <div>
-        <label>Status: *</label>
-        <select formControlName="status">
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
-          <option value="Maintenance">Maintenance</option>
-        </select>
+      <div class="flex gap-3">
+        <div class="flex flex-column gap-1 flex-1">
+          <label>Base Price *</label>
+          <p-inputNumber formControlName="basePrice" mode="currency" currency="USD" />
+          <small *ngIf="formGroup.get('basePrice')?.invalid && formGroup.get('basePrice')?.touched">
+            Base price is required
+          </small>
+        </div>
+        <div class="flex flex-column gap-1 flex-1">
+          <label>Screen Size (inches)</label>
+          <p-inputNumber formControlName="screenSizeInch" placeholder="e.g. 55" />
+        </div>
       </div>
 
-      <div>
-        <label>MAC Address: *</label>
-        <input type="text" formControlName="macAddress" placeholder="XX:XX:XX:XX:XX:XX">
-        <span class="helper-text">Format: XX:XX:XX:XX:XX:XX</span>
-        <span *ngIf="addEditForm.get('macAddress')?.hasError('pattern') && addEditForm.get('macAddress')?.touched">
-          Please enter a valid MAC address
-        </span>
-        <span *ngIf="addEditForm.get('macAddress')?.hasError('required') && addEditForm.get('macAddress')?.touched">
-          MAC Address is required
-        </span>
+      <div class="flex flex-column gap-1">
+        <label>Manufacturer</label>
+        <input pInputText formControlName="manufacturer" placeholder="Enter manufacturer" />
       </div>
 
-      <div>
-        <label>Resolution: *</label>
-        <input type="text" formControlName="resolution" placeholder="1920x1080">
-        <span class="helper-text">Format: WidthxHeight (e.g., 1920x1080)</span>
-      </div>
-
-      <div>
-        <label>Orientation: *</label>
-        <select formControlName="orientation">
-          <option value="Landscape">Landscape</option>
-          <option value="Portrait">Portrait</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Screen Size (inches):</label>
-        <input type="number" formControlName="screenSizeInch" placeholder="Screen size in inches">
-      </div>
-
-      <div>
-        <label>Manufacturer:</label>
-        <input type="text" formControlName="manufacturer" placeholder="Enter manufacturer name">
-      </div>
-
-      <div class="button-group">
-        <button type="submit" [disabled]="isLoading">
-          {{ isNewScreen ? 'Create Screen' : 'Update Screen' }}
-        </button>
-        <button type="button" (click)="onCancel()">Cancel</button>
-      </div>
+      <div *ngIf="errorMessage" class="text-red-500">{{ errorMessage }}</div>
 
     </form>
-  </div>
-</div>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cancel" severity="secondary" (onClick)="close()" />
+    <p-button [label]="isNewScreen ? 'Create' : 'Update'" [loading]="isLoading" (onClick)="onSubmit()" />
+  </ng-template>
+
+</p-dialog>

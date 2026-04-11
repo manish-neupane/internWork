@@ -53,6 +53,7 @@ export interface UpdateScreen {
 export interface DeleteScreen {
   id: number;
   updatedBy: number;
+
 }
 
 // ─── Search Filter ────────────────────────────────────────────────────────────
@@ -77,6 +78,7 @@ export function toPostScreen(screen: mvScreen): PostScreen {
     status: screen.status,
     createdBy: 1,
     screenInfo: {
+      
       macAddress: screen.macAddress,
       resolution: screen.resolution,
       orientation: screen.orientation,

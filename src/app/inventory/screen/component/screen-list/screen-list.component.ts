@@ -1,80 +1,69 @@
-import { Component, OnInit, OnDestroy } from "@angular/core";
-import { CommonModule } from "@angular/common";
-import { FormsModule } from "@angular/forms";
-import { finalize, Subject, takeUntil } from "rxjs";
-import { ScreenService } from "../../service/screen.service";
-import { DialogModule } from "primeng/dialog";
-import { mvScreen, ScreenSearchFilter, toPostScreen, toUpdateScreen } from "../../model/screenModel";
-import { ScreenCreateEditComponent } from "../screen-create-edit/screen-create-edit.component";
-import { ScreenDetailsComponent } from "../screen-details/screen-details.component";
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  Injector,
+} from "@angular/core";
+import { Subject, takeUntil, finalize } from "rxjs";
+import {sharedImports} from "../../../../shared/primeng.import";
+import { mvScreen, ScreenSearchFilter } from "../../model/screenModel";
 import { ApiResponse } from "../../../../shared/model/sharedModel";
 import { gridConfig } from "../../../../shared/model/grid-config.model";
 import { screenColumns } from "./screen-list-columns";
+import { ScreenService } from "../../service/screen.service";
 import { GridComponent } from "../../../../shared/component/grid/grid.component";
-import { ReactiveFormsModule } from "@angular/forms";
-import { ButtonModule } from "primeng/button";
+import { ScreenCreateEditComponent } from "../screen-create-edit/screen-create-edit.component";
+import { ScreenDetailsComponent } from "../screen-details/screen-details.component";
+import { AppComponent } from "../../../../app.component";
 
 @Component({
   selector: "screen-list",
   standalone: true,
   imports: [
-    CommonModule,
-    FormsModule,
+    ...sharedImports,
+    GridComponent,
     ScreenCreateEditComponent,
     ScreenDetailsComponent,
-    ReactiveFormsModule,
-    GridComponent,
-    DialogModule,
-    ButtonModule,
   ],
   templateUrl: "./screen-list.component.html",
   styleUrl: "./screen-list.component.css",
 })
-export class ScreenComponent implements OnInit, OnDestroy {
-
-  // ─── Grid Config ─────────────────────────────────────────────────────────────
+export class ScreenComponent extends AppComponent implements OnInit, OnDestroy {
+  @ViewChild("screenCreateEdit") screenCreateEdit!: ScreenCreateEditComponent;
 
   screenConfig: gridConfig<mvScreen> = {
     columns: screenColumns,
     dataSource: { data: [] },
   };
 
-  // ─── State ───────────────────────────────────────────────────────────────────
+  currentScreen = {} as mvScreen;
+  isLoading = false;
+  errorMessage = "";
+  filter = {} as ScreenSearchFilter;
 
-  showForm      = false;
-  currentScreen = { id: 0 } as mvScreen; // id: 0 so ngOnChanges guard passes
-  isLoading     = false;
-  errorMessage  = "";
-  filter        = {} as ScreenSearchFilter;
+  private _unSubscribeAll$ = new Subject<void>();
 
-  // ─── Details Panel ───────────────────────────────────────────────────────────
-
-  showDetails = false;
-
-  // ─── Lifecycle ───────────────────────────────────────────────────────────────
-
-  private destroy$ = new Subject<void>();
-
-  constructor(private screenService: ScreenService) {}
+  constructor(
+    private injector: Injector,
+    private screenService: ScreenService,
+  ) {
+    super(injector);
+  }
 
   ngOnInit(): void {
     this.getScreens();
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
-  // ─── Data ────────────────────────────────────────────────────────────────────
-
   getScreens(): void {
-    this.isLoading   = true;
+    this.isLoading = true;
     this.errorMessage = "";
-
     this.screenService
       .getScreens(this.filter)
-      .pipe(takeUntil(this.destroy$), finalize(() => (this.isLoading = false)))
+      .pipe(
+        takeUntil(this._unSubscribeAll$),
+        finalize(() => (this.isLoading = false)),
+      )
       .subscribe({
         next: (response: ApiResponse<mvScreen[]>) => {
           if (response.success && response.data) {
@@ -82,68 +71,83 @@ export class ScreenComponent implements OnInit, OnDestroy {
             this.screenConfig = { ...this.screenConfig };
           }
         },
-        error: (error) => {
-          console.error(error);
+        error: () => {
           this.errorMessage = "Failed to load screens";
         },
       });
   }
 
-  // ─── Add / Edit / Cancel ─────────────────────────────────────────────────────
-
   addScreen(): void {
-    this.currentScreen = { id: 0 } as mvScreen; // id: 0 triggers isNewScreen correctly
-    this.showForm = true;
+    this.currentScreen = { id: 0 } as mvScreen;
+    this.screenCreateEdit.open();
   }
 
   editScreen(screen: mvScreen): void {
     this.currentScreen = { ...screen };
-    this.showForm = true;
+    this.screenCreateEdit.open();
   }
 
-  cancelForm(): void {
-    this.showForm = false;
-  }
 
-  onSaved(): void {
-    this.showForm = false;
-    this.getScreens();
-  }
 
-  get isNewScreen(): boolean {
-    return this.currentScreen?.id === 0;
-  }
-
-  // ─── Details ─────────────────────────────────────────────────────────────────
-
-  viewDetails(screen: mvScreen): void {
-    this.currentScreen = { ...screen };
-    this.showDetails   = true;
-  }
-
-  closeDetails(): void {
-    this.showDetails  = false;
-    this.currentScreen = { id: 0 } as mvScreen;
-  }
-
-  editFromDetails(screen: mvScreen): void {
-    this.closeDetails();
-    this.editScreen(screen);
-  }
-
-  // ─── Delete ──────────────────────────────────────────────────────────────────
-
-  deleteScreen(id: number): void {
-    if (confirm("Are you sure you want to delete this screen?")) {
-      this.isLoading = true;
-
-      this.screenService
-        .deleteScreen({ id: id, updatedBy: 1 })
-        .pipe(takeUntil(this.destroy$), finalize(() => (this.isLoading = false)))
-        .subscribe({
-          next: () => this.getScreens(),
-          error: () => (this.errorMessage = "Failed to delete screen"),
-        });
+  afterFormClosed(screen: mvScreen | null): void {
+    if (screen !== null) {
+      const index = this.screenConfig.dataSource.data.findIndex(
+        (s) => s.id === screen.id,
+      );
+      if (index > -1) {
+        this.screenConfig.dataSource.data[index] = screen;
+      } else {
+        this.screenConfig.dataSource.data = [
+          screen,
+          ...this.screenConfig.dataSource.data,
+        ];
+      }
+      this.screenConfig = { ...this.screenConfig };
     }
+    this.currentScreen = {} as mvScreen;
+  }
+
+  deleteScreen(screen: mvScreen): void {
+    this.confirmDialog(
+      `Are you sure you want to delete ${screen.screenName}?`,
+      "Confirm Delete",
+      "pi pi-exclamation-triangle",
+      () => this.executeDelete(screen),
+    );
+  }
+
+  private executeDelete(screen: mvScreen): void {
+    this.isLoading = true;
+    this.screenService
+      .deleteScreen({ id: screen.id, updatedBy: 1 })
+      .pipe(
+        takeUntil(this._unSubscribeAll$),
+        finalize(() => (this.isLoading = false)),
+      )
+      .subscribe({
+        next: () => {
+          this.showMessage(
+            "success",
+            "Deleted",
+            `${screen.screenName} removed successfully`,
+          );
+          this.screenConfig.dataSource.data =
+            this.screenConfig.dataSource.data.filter((s) => s.id !== screen.id);
+          this.screenConfig = { ...this.screenConfig };
+        },
+        error: () => {
+          this.showMessage(
+            "error",
+            "Error",
+            `Failed to delete ${screen.screenName}`,
+          );
+        },
+      });
+  }
+
+  ngOnDestroy(): void {
+    this._unSubscribeAll$.next();
+    this._unSubscribeAll$.complete();
   }
 }
+

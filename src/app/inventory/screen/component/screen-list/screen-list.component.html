@@ -1,43 +1,47 @@
+<p-toast />
+<p-confirmDialog />
+
 <div class="screen-management">
 
-  <h2>Screen Management</h2>
-  <button class="primary-btn" (click)="addScreen()">Add New Screen</button>
+  <div class="page-header">
+    <h2>
+      <span>📺</span>
+      Screen Management
+    </h2>
+    <div class="header-actions">
+      <select class="status-filter" [(ngModel)]="filter.status" (change)="getScreens()">
+        <option value="">All Status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+      <p-button
+        label="Add New Screen"
+        icon="pi pi-plus"
+        (onClick)="addScreen()" />
+    </div>
+  </div>
 
-  <select [(ngModel)]="filter.status" (change)="getScreens()">
-    <option value="active">Active</option>
-    <option value="inactive">Inactive</option>
-  </select>
+  <div *ngIf="isLoading" class="state-message">
+    <i class="pi pi-spin pi-spinner"></i> Loading...
+  </div>
 
-  <div *ngIf="isLoading">Loading...</div>
-  <div *ngIf="errorMessage">{{ errorMessage }}</div>
+  <div *ngIf="errorMessage" class="error-message">
+    <i class="pi pi-exclamation-circle"></i> {{ errorMessage }}
+  </div>
 
   <table-grid
     [config]="screenConfig"
     (rowEdit)="editScreen($event)"
     (rowDelete)="deleteScreen($event)"
-    (rowView)="viewDetails($event)">
-  </table-grid>
+    (rowView)="screenDetails.open($event)"
+  />
 
-  <p-dialog
-    [(visible)]="showForm"
-    [modal]="true"
-    [closable]="false"
-    [draggable]="false"
-    [resizable]="false"
-    [header]="isNewScreen ? 'Add Screen' : 'Edit Screen'"
-    [style]="{ width: '600px' }">
-    <screen-edit-form
-      [screen]="currentScreen"
-      (saved)="onSaved()"
-      (cancel)="cancelForm()">
-    </screen-edit-form>
-  </p-dialog>
+  <screen-create-edit
+    #screenCreateEdit
+    [screen]="currentScreen"
+    (afterFormClosed)="afterFormClosed($event)"
+  />
+
+  <screen-details #screenDetails />
 
 </div>
-
-<screen-details
-  [show]="showDetails"
-  [screen]="currentScreen"
-  (close)="closeDetails()"
-  (edit)="editFromDetails($event)">
-</screen-details>

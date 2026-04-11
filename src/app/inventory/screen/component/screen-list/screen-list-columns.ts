@@ -10,5 +10,5 @@ export const screenColumns: gridColumn[] = [
   { name: 'status',       columnName: 'Status',       type: 'text'   },
   { name: 'resolution',   columnName: 'Resolution',   type: 'text'   },
   { name: 'orientation',  columnName: 'Orientation',  type: 'text'   },
-  {name: 'macAddress', columnName: 'MAC Address', type: 'text' },
+  {name:  'macAddress',   columnName: 'MAC Address',  type: 'text' },
 ];

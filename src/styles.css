@@ -1,13 +1,49 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@import "primeicons/primeicons.css";
+@import "primeflex/primeflex.css";
+
+
+
+:host ::ng-deep .p-datatable {
+  background: #ffffff;
+  border-radius: 12px;
 }
 
-.p-dialog .p-dialog-content {
+:host ::ng-deep .p-datatable .p-datatable-header {
   background: #ffffff;
 }
 
-.p-dialog {
+:host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+  background: #f8fafc;
+  color: #475569;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr {
   background: #ffffff;
+  color: #1e293b;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr:hover {
+  background: #f8fafc;
+}
+
+:host ::ng-deep .p-datatable .p-paginator {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+}
+
+body{
+    font-family: Arial, sans-serif;
+    color: #1a1a1a;
+}
+
+main{
+    min-height: calc(100vh - 120px); /* Adjust based on header and footer height */
+    padding: 20px;
 }

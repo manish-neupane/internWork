@@ -1,495 +1,100 @@
-/* Modern CSS Reset & Base Styles */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-/* Screen Management Container - Professional Dashboard Style */
 .screen-management {
   max-width: 1600px;
   margin: 0 auto;
   padding: 32px;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
   background: #f8fafc;
   min-height: 100vh;
-  position: relative;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-/* Modern Header with Gradient Underline */
-.screen-management h2 {
-  font-size: 32px;
-  font-weight: 700;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 32px;
-  margin-top: 0;
+/* Header */
+.page-header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  letter-spacing: -0.02em;
-  position: relative;
-  padding-bottom: 16px;
-}
-
-.screen-management h2::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 60px;
-  height: 4px;
-  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
-  border-radius: 2px;
-}
-
-.screen-management h2::before {
-  content: '📺';
-  font-size: 32px;
-  background: none;
-  -webkit-text-fill-color: initial;
-}
-
-/* Premium Primary Button */
-.primary-btn {
-  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
-  color: white;
-  border: none;
-  padding: 12px 28px;
-  font-size: 14px;
-  font-weight: 600;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  margin-bottom: 32px;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  letter-spacing: 0.3px;
-  position: relative;
-  overflow: hidden;
-}
-
-.primary-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  transition: left 0.5s;
-}
-
-.primary-btn:hover::before {
-  left: 100%;
-}
-
-.primary-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
-  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-}
-
-.primary-btn:active {
-  transform: translateY(0);
-}
-
-/* Modern Loading State */
-/* .screen-management > div:first-of-type {
-  text-align: center;
-  padding: 60px 40px;
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-}
-
-.screen-management > div:first-of-type::before {
-  content: '';
-  display: inline-block;
-  width: 40px;
-  height: 40px;
-  border: 3px solid #e2e8f0;
-  border-top-color: #3b82f6;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-  margin-right: 12px;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-} */
-
-/* Premium Error Message */
-.screen-management > div:nth-of-type(2) {
-  background: #fef2f2;
-  color: #dc2626;
-  padding: 16px 20px;
-  border-radius: 12px;
-  margin-bottom: 24px;
-  font-weight: 500;
-  font-size: 14px;
-  border-left: 4px solid #dc2626;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-/* Modern Table Design */
-.screen-management table {
-  width: 100%;
-  background: white;
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  border-collapse: separate;
-  border-spacing: 0;
-  margin-bottom: 32px;
-  transition: all 0.3s ease;
-}
-
-.screen-management thead {
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  justify-content: space-between;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
   border-bottom: 1px solid #e2e8f0;
 }
 
-.screen-management th {
-  padding: 20px 16px;
-  text-align: left;
-  font-weight: 600;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #475569;
-  border-bottom: 2px solid #e2e8f0;
-  background: transparent;
+.page-header h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -0.02em;
 }
 
-.screen-management td {
-  padding: 16px;
-  border-bottom: 1px solid #f1f5f9;
-  color: #1e293b;
-  font-size: 14px;
-  font-weight: 500;
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.screen-management tbody tr {
-  transition: all 0.2s ease;
-}
-
-.screen-management tbody tr:hover {
-  background: #fafcff;
-  transform: scale(1.01);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  position: relative;
-  z-index: 1;
-}
-
-/* Modern Status Badges */
-.screen-management td:nth-child(5) span {
-  display: inline-block;
-  padding: 6px 14px;
-  border-radius: 30px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
-.status-active, 
-.screen-management td:nth-child(5):has(span:contains("Active")) span {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: white;
-  box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
-}
-
-.status-inactive,
-.screen-management td:nth-child(5):has(span:contains("Inactive")) span {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: white;
-  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
-}
-
-/* For when using text directly without span */
-.screen-management td:nth-child(5) {
-  font-weight: 600;
-  padding: 0;
-}
-
-.screen-management td:nth-child(5)::before {
-  content: attr(data-status);
-  display: inline-block;
-  padding: 6px 14px;
-  border-radius: 30px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-/* Premium Action Buttons */
-.action-btn {
-  padding: 8px 16px;
-  margin: 0 6px;
-  border: none;
+/* Status Filter */
+.status-filter {
+  padding: 8px 14px;
+  border: 1px solid #e2e8f0;
   border-radius: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  letter-spacing: 0.3px;
-}
-
-.action-btn.edit {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  color: white;
-  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
-}
-
-.action-btn.edit:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-}
-
-.action-btn.view {
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-  color: white;
-  box-shadow: 0 2px 4px rgba(139, 92, 246, 0.2);
-}
-
-.action-btn.view:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
-  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
-}
-
-.action-btn.delete {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: white;
-  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
-}
-
-.action-btn.delete:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
-  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-}
-
-.action-btn:active {
-  transform: translateY(0);
-}
-
-/* Empty State - Premium Design */
-.screen-management > div:last-of-type {
-  text-align: center;
-  padding: 80px 20px;
+  font-size: 14px;
+  color: #374151;
   background: white;
-  border-radius: 20px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: border-color 0.2s;
+  height: 40px;
+}
+
+.status-filter:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+
+/* State messages */
+.state-message {
+  text-align: center;
+  padding: 20px;
   color: #64748b;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.screen-management > div:last-of-type::before {
-  content: '📺';
-  font-size: 64px;
-  display: block;
-  margin-bottom: 20px;
-  opacity: 0.5;
-}
-
-/* Form Modal Overlay - Professional */
-.screen-management .form-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(8px);
-  z-index: 1000;
+  font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: fadeIn 0.2s ease;
+  gap: 8px;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* Table Column Specific Styling */
-.screen-management td:nth-child(4) {
-  font-weight: 700;
-  color: #059669;
-}
-
-.screen-management td:nth-child(6) {
-  font-family: 'SF Mono', 'Courier New', monospace;
-  font-size: 12px;
-  letter-spacing: 0.3px;
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fef2f2;
+  color: #dc2626;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
   font-weight: 500;
-  color: #475569;
+  border-left: 4px solid #dc2626;
 }
 
-.screen-management td:nth-child(7),
-.screen-management td:nth-child(8) {
-  font-size: 12px;
-  font-weight: 500;
-  color: #64748b;
-  text-transform: capitalize;
-}
-
-/* Responsive Design - Professional */
-@media (max-width: 1280px) {
-  .screen-management {
-    padding: 24px;
-  }
-  
-  .screen-management table {
-    display: block;
-    overflow-x: auto;
-    white-space: nowrap;
-  }
-  
-  .screen-management th,
-  .screen-management td {
-    padding: 14px;
-  }
-}
-
+/* Responsive */
 @media (max-width: 768px) {
   .screen-management {
-    padding: 20px;
+    padding: 16px;
   }
-  
-  .screen-management h2 {
-    font-size: 28px;
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
   }
-  
-  .primary-btn {
+
+  .header-actions {
     width: 100%;
-    justify-content: center;
-    padding: 14px;
-    margin-bottom: 24px;
+    flex-direction: column;
   }
-  
-  .action-btn {
-    padding: 6px 12px;
-    font-size: 12px;
-    margin: 0 4px;
+
+  .status-filter {
+    width: 100%;
   }
-  
-  .screen-management th {
-    font-size: 11px;
-    padding: 14px 12px;
-  }
-  
-  .screen-management td {
-    padding: 12px;
-    font-size: 13px;
-  }
-}
-
-/* Animation for form appearance */
-.screen-management app-screen-form,
-.screen-management screen-edit-form {
-  animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Custom Scrollbar - Premium */
-.screen-management ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.screen-management ::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 10px;
-}
-
-.screen-management ::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
-  border-radius: 10px;
-}
-
-.screen-management ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
-}
-
-/* Print Styles */
-@media print {
-  .screen-management {
-    background: white;
-    padding: 0;
-  }
-  
-  .primary-btn,
-  .action-btn,
-  .screen-management app-screen-form,
-  .screen-management screen-edit-form {
-    display: none;
-  }
-  
-  .screen-management table {
-    box-shadow: none;
-    border: 1px solid #ddd;
-  }
-  
-  .screen-management th {
-    background: #f0f0f0;
-    color: black;
-  }
-}
-
-/* Loading Shimmer Effect for Table Rows */
-.screen-management tbody tr {
-  position: relative;
-}
-
-/* Optional: Add tooltip styles for better UX */
-.action-btn {
-  position: relative;
-}
-
-.action-btn:hover::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: -30px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #1e293b;
-  color: white;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  white-space: nowrap;
-  z-index: 10;
-}
-
-/* Focus States for Accessibility */
-.action-btn:focus-visible,
-.primary-btn:focus-visible {
-  outline: 2px solid #3b82f6;
-  outline-offset: 2px;
-}
-
-/* Smooth Transitions for All Interactive Elements */
-.screen-management button,
-.screen-management tr {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }

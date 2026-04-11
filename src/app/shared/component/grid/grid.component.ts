@@ -6,11 +6,13 @@ import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
 import { gridConfig } from '../../model/grid-config.model';
+import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'table-grid',
   standalone: true,
-  imports: [CommonModule, TableModule, InputTextModule],
+  imports: [CommonModule, TableModule, InputTextModule, ButtonModule, TooltipModule],
   templateUrl: './grid.component.html',
   styleUrl: './grid.component.css',
 })
@@ -19,7 +21,7 @@ export class GridComponent<T extends { id: number }> implements OnChanges {
   @Input() config!: gridConfig<T>;
 
   @Output() rowEdit   = new EventEmitter<T>();
-  @Output() rowDelete = new EventEmitter<number>();
+  @Output() rowDelete = new EventEmitter<T>();
   @Output() rowView   = new EventEmitter<T>();
 
   protected columns:      string[] = [];

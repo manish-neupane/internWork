@@ -1,9 +1,14 @@
 <div class="app-shell">
   <aside class="sidebar">
-    <div class="logo">DOOH Manager</div>
-    <nav>
+    <div class="logo">
+      <span class="logo-icon">📺</span>
+      <span>DOOH Manager</span>
+    </div>
+    <nav class="flex flex-column">
       @for (item of navItems; track item.route) {
-        <div class="nav-item"  [routerLink]="item.route" routerLinkActive="active">
+        <div class="nav-item flex align-items-center gap-3"
+             [routerLink]="item.route"
+             routerLinkActive="active">
           <span class="nav-icon">{{ item.icon }}</span>
           <span class="nav-label">{{ item.label }}</span>
         </div>
@@ -11,7 +16,7 @@
     </nav>
   </aside>
 
-  <main class="content">
+  <main class="content flex-1">
     <router-outlet />
   </main>
 </div>
